@@ -3,7 +3,7 @@
 let time = 0;   // 始まってからの時間（秒）
 
 // 揺れるコイン：もとの高さ・揺れる幅・揺れる速さ
-const coin = { x: 120, baseY: 200, amp: 30, speed: 3 };
+const coin = { x: 120, baseY: 200, amp: 60, speed: 1.5 };
 // くらべる：回るコイン（９-３ と同じ式）
 const orbit = { cx: 280, cy: 200, r: 30, speed: 3 };
 
