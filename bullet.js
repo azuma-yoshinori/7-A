@@ -6,6 +6,7 @@
 const BULLET_SPEED = 500;     // 弾の速さ（px/秒）
 const BULLET_SIZE = 8;
 const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）
+const GRAVITY2 = 300;          // ★ 追加：重力の強さ（px/秒²）
 
 // ① 作る：中心の位置と、向き（角度）から弾を作る
 function createBullet(cx, cy, angle) {
@@ -56,6 +57,7 @@ function updateBullets(dt) {
     shootTimer = shootTimer - dt;
   }
   for (const b of bullets) {
+    b.vy = b.vy + GRAVITY2 * dt; // ★ 追加：重力で下向きの速さを増やす
     b.x = b.x + b.vx * dt;
     b.y = b.y + b.vy * dt;
     if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
@@ -73,6 +75,9 @@ function collideBullets() {
         b.alive = false;
         enemy.alive = false;     // ★ enemy.js の敵を書き換える
         score = score + 1;       // ★ main.js の値を書き換える
+         if(EFFECTS.sparks){
+          addSparks(enemy.x + enemy.w/2,enemy.y+enemy.h/2);
+        }
       }
     }
   }

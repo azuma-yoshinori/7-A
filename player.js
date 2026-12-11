@@ -84,10 +84,10 @@ function decideState() {
 function updatePlayer(dt) {
     // 横の速さをキーで決める → 速さが位置を変える（５-４と同じ形）
   player.vx = 0;
-  if (keys["ArrowRight"]) {
+  if (keys["KeyD"]) {
     player.vx = MOVE_SPEED;
   }
-  if (keys["ArrowLeft"]) {
+  if (keys["KeyA"]) {
     player.vx = -MOVE_SPEED;
   }
   player.x = player.x + player.vx * dt;

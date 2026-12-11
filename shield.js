@@ -48,6 +48,9 @@ function collideShieldsWithEnemies() {
         enemy.alive = false;
         score = score + 1;
         hitAny = true;
+        if(EFFECTS.sparks){
+          addSparks(enemy.x + enemy.w/2,enemy.y+enemy.h/2);
+        }
       }
     }
   }
