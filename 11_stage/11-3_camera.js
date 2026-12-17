@@ -80,6 +80,14 @@ function update(dt) {
   }
   // camera.x を、プレイヤーの中心（player.x ＋ 幅の半分）− 画面の幅の半分 にする
   camera.x = player.x + player.w / 2 - canvas.width / 2;
+  // もし camera.x が 0 より小さければ、0 にする
+  if (camera.x < 0) {
+    camera.x = 0;
+  }
+  // もし camera.x が（STAGE_W − 画面の幅）より大きければ、（STAGE_W − 画面の幅）にする
+  if (camera.x > STAGE_W - canvas.width) {
+    camera.x = STAGE_W - canvas.width;
+  }
 
   // 縦：重力で速さを変えて、縦だけ動かす（６-１）
   player.vy = player.vy + GRAVITY * dt;
