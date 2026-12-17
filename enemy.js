@@ -50,9 +50,9 @@ function spawnEnemies(dt) {
     if (enemies.length < MAX_ENEMIES) {
       // 左の端か右の端か、くじで決める
       if (Math.random() < 0.5) {
-        enemies.push(createEnemy(0, 100));                    // 左の端から、右へ
+        enemies.push(createEnemy(camera.x, 100));                      // 画面の左の端から、右へ（１１-５）
       } else {
-        enemies.push(createEnemy(canvas.width - 32, -100));   // 右の端から、左へ
+        enemies.push(createEnemy(camera.x + canvas.width - 32, -100)); // 画面の右の端から、左へ（１１-５）
       }
     }
     spawnTimer = 0;

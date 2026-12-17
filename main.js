@@ -1,5 +1,5 @@
 // 全体の流れ：毎回「動かす → 描く」をくり返す
-let gameState = "title";   // ゲーム全体の状態："title"・"play"・"pause"（このあと "gameover" も足す）
+let gameState = "title";   // "title"・"play"・"pause"・"gameover"（８-２）・"clear"（１１-６）
 let score = 0;             // 点数
 
 // ゲームを最初の値に戻す（後から足す値も、ここに足す）
@@ -22,7 +22,7 @@ function startGame() {
 
 // ゲーム全体のキーボードイベント処理
 document.addEventListener("keydown", (e) => {
-  if (e.code === "Enter" && (gameState === "title")) {
+  if (e.code === "Enter" && (gameState === "title" || gameState === "gameover" || gameState === "clear")) {
     startGame();
   }
   if (e.code === "KeyP") {
@@ -35,7 +35,7 @@ document.addEventListener("keydown", (e) => {
 
 // タイトルとゲームオーバーでは、クリックでも始められる
 canvas.addEventListener("pointerdown", () => {
-  if (gameState === "title" || gameState === "gameover") {
+  if (gameState === "title" || gameState === "gameover" || gameState === "clear") {
     startGame();
   }
 });
@@ -47,6 +47,7 @@ function update(dt) {
   }
   const prevBottom = player.y + player.h;   // 動かす前（前の回）の、プレイヤーの下の辺
   updatePlayer(dt);
+  updateCamera();           // １１-５
   spawnEnemies(dt);
   updateEnemies(dt);
   collideWithEnemies(prevBottom);
@@ -61,6 +62,13 @@ function update(dt) {
   updateEffects(dt);
    if (player.hp <= 0) {
     gameState = "gameover";
+  }
+  // ゴールの場所 goal を、goalOf() で出す（１１-６）
+  const goal = goalOf();
+  // もし goal があって、プレイヤーと goal が重なっていれば（aabb）
+  if (goal && aabb(player, goal)) {
+    // gameState を "clear" にする
+    gameState = "clear";
   }
 }
 
@@ -89,26 +97,36 @@ function drawHud() {
 // 役割ごとの「描く」関数を呼ぶ
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();                    // ここから下は、ステージの位置で描く（１１-５）
+  ctx.translate(-camera.x, 0);
   drawStage();
-  if (gameState === "title") {
-    drawMessage("義弟ブラザーズ", "Enter で始める");
-    drawAim();
-    return;                 // タイトルでは、敵とプレイヤーは描かない
+ if (gameState !== "title") {
+   drawEnemies();
+   drawBars();               // ９-５
+   drawShields();            //9-a
+   drawChasers();            // １０-６
+   drawPlayer();
+   drawCannon();             // ９-６
+   drawBullets();            // １０-５
+   drawEffects();
   }
-  drawEnemies();
-  drawBars();               // ９-５
-  drawShields();            //9-a
-  drawPlayer();
-  drawCannon();             // ９-６
-  drawBullets();            // １０-５
-  drawChasers();            // １０-６
-  drawEffects();
+  ctx.restore();                 // ここから下は、画面の位置で描く（１１-５）
+   
+  if (gameState === "title") {
+    drawMessage("my game", "Enter かクリックで始める");
+    drawAim();
+    return;
+  }
   drawHud();
    if (gameState === "pause") {
     drawMessage("PAUSE", "P でつづける");
   }
   if (gameState === "gameover") {
     drawMessage("GAME OVER", "SCORE " + score + "左クリック でもう一度");
+  }
+  if (gameState === "clear") {
+    drawMessage("STAGE CLEAR", "SCORE " + score + "　Enter かクリックでもう一度");   // １１-６
   }
   drawAim();                // いちばん最後
 }
