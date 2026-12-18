@@ -73,11 +73,8 @@ function collideBullets() {
     for (const enemy of enemies) {
       if (b.alive && enemy.alive && aabb(b, enemy)) {
         b.alive = false;
-        enemy.alive = false;     // ★ enemy.js の敵を書き換える
-        score = score + 1;       // ★ main.js の値を書き換える
-         if(EFFECTS.sparks){
-          addSparks(enemy.x + enemy.w/2,enemy.y+enemy.h/2);
-        }
+        killEnemy(enemy);
+        
       }
     }
   }

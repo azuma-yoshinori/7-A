@@ -1,6 +1,6 @@
 // 敵：作る・入れる・動かす・描く（足すものの形）
 
-const MAX_ENEMIES = 6;   // 敵は、同時にこの数まで
+const MAX_ENEMIES = 12;   // 敵は、同時にこの数まで
 
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
 function createEnemy(x, vx) {
@@ -18,6 +18,10 @@ function resetEnemies() {
   enemies.push(createEnemy(200, 80));
   enemies.push(createEnemy(380, -120));
   enemies.push(createEnemy(540, 60));
+  wavy2.type = "wavy";
+  wavy2.baseY = wavy2.y;
+  wavy2.phase = 1.5;
+  enemies.push(wavy2);
 
   const special = createEnemy(300, 80);   // 作る（ほかの敵と同じ）
   special.type = "faster";                // この敵だけが持つ値を足す
@@ -159,4 +163,29 @@ function drawEnemies() {
   }
   ctx.fillStyle = "#e8eeff";
   ctx.fillText("敵 = " + enemies.length, 10, 40);
+}
+
+// 撃破共通関数（collideWithEnemies の近く、またはファイル末尾に追加）
+function killEnemy(enemy) {
+  if (!enemy.alive) return;
+  enemy.alive = false;
+  score = score + 1;
+  kills = kills + 1;
+  if (EFFECTS.sparks) {
+    addSparks(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2);
+  }
+}
+
+// collideWithEnemies(prevBottom) の中身
+function collideWithEnemies(prevBottom) {
+  for (const enemy of enemies) {
+    if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {
+      killEnemy(enemy);               // 倒した＋点数＋撃破数＋火花
+      player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
+    } else if (aabb(player, enemy) && player.hitTimer <= 0) {
+      player.hp = player.hp - 1;      // 横から当たった：HP を減らす
+      player.hitTimer = HIT_TIME;     // しばらく当たらない
+    }
+  }
+  enemies = enemies.filter((enemy) => enemy.alive);
 }

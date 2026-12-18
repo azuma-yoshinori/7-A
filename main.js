@@ -1,6 +1,8 @@
 // 全体の流れ：毎回「動かす → 描く」をくり返す
 let gameState = "title";   // "title"・"play"・"pause"・"gameover"（８-２）・"clear"（１１-６）
 let score = 0;             // 点数
+const GOAL_KILLS = 8;
+let kills = 0;
 
 // ゲームを最初の値に戻す（後から足す値も、ここに足す）
 function resetGame() {
@@ -11,13 +13,16 @@ function resetGame() {
   resetBullets();            // １０-５
   resetChasers();            // １０-６
   resetEffects();
+  resetHeals();
   score = 0;
+  kills = 0;
 }
  
 // 始める：最初の値に戻してから、プレイ中にする
 function startGame() {
-  resetGame();
+  
   gameState = "play";
+  resetGame();
 }
 
 // ゲーム全体のキーボードイベント処理
@@ -60,13 +65,15 @@ function update(dt) {
   updateChasers(dt);        // １０-６
   collideWithChasers();     // １０-６
   updateEffects(dt);
+  updateHeals(dt);
+  collideWithHeals(); // ★ これを追加
    if (player.hp <= 0) {
     gameState = "gameover";
   }
   // ゴールの場所 goal を、goalOf() で出す（１１-６）
   const goal = goalOf();
   // もし goal があって、プレイヤーと goal が重なっていれば（aabb）
-  if (goal && aabb(player, goal)) {
+  if (goal && aabb(player, goal)&& kills >= GOAL_KILLS) {
     // gameState を "clear" にする
     gameState = "clear";
   }
@@ -92,6 +99,8 @@ function drawHud() {
   ctx.strokeRect(500, 30, 120, 12);                       // HP バーの枠
   ctx.fillStyle = "#7ef5e1";
   ctx.fillRect(500, 30, 120 * player.hp / MAX_HP, 12);   // HP の分だけ塗る
+  ctx.fillStyle = "#e8eeff";
+  ctx.fillText("KO " + kills + "/" + GOAL_KILLS, 500, 58);
 }
 
 // 役割ごとの「描く」関数を呼ぶ
@@ -110,6 +119,7 @@ function draw() {
    drawCannon();             // ９-６
    drawBullets();            // １０-５
    drawEffects();
+   drawHeals();
   }
   ctx.restore();                 // ここから下は、画面の位置で描く（１１-５）
    

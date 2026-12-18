@@ -45,12 +45,9 @@ function collideShieldsWithEnemies() {
   for (const shield of shields) {
     for (const enemy of enemies) {
       if (aabb(shield, enemy)) {
-        enemy.alive = false;
-        score = score + 1;
+        killEnemy(enemy);
         hitAny = true;
-        if(EFFECTS.sparks){
-          addSparks(enemy.x + enemy.w/2,enemy.y+enemy.h/2);
-        }
+        
       }
     }
   }

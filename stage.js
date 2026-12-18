@@ -70,7 +70,7 @@ function drawStage() {
   }
    const goal = goalOf();             // １１-６
   if (goal) {
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = kills >= GOAL_KILLS ? "#facc15" : "#64748b";
     ctx.fillRect(goal.x + 16, goal.y, 8, goal.h);   // 旗の棒
     ctx.fillRect(goal.x + 24, goal.y, 14, 10);      // 旗
   }
